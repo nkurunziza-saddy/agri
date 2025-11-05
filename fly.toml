@@ -1,0 +1,32 @@
+# Fly.io configuration for backend deployment
+# Run: fly launch to initialize
+
+app = "agacironet-backend"
+primary_region = "iad"
+
+[build]
+
+[env]
+  DATABASE_URL = "postgresql://agaciro:agaciro123@postgres:5432/agacironet"
+  REDIS_URL = "redis://redis:6379"
+  JWT_SECRET = "CHANGE_ME_IN_PRODUCTION_MIN_32_CHARACTERS"
+  JWT_EXPIRATION_HOURS = "24"
+  CORS_ORIGIN = "https://your-frontend-domain.fly.dev"
+  SERVER_PORT = "3001"
+  RUST_LOG = "info"
+
+[http_service]
+  internal_port = 3001
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+[[http_service.checks]]
+  interval = "10s"
+  timeout = "5s"
+  grace_period = "5s"
+  method = "GET"
+  path = "/health"
+
